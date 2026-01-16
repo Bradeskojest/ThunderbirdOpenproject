@@ -16,7 +16,19 @@ async function doRequest(endpoint, config) {
         .then((res) => {
             if (!res.ok) {
                 console.log("Error with request to " + endpoint + ": ", res);
-                return Promise.reject();
+                return res.json().then(errorData => {
+                    return Promise.reject({
+                        status: res.status,
+                        statusText: res.statusText,
+                        error: errorData
+                    });
+                }).catch(() => {
+                    return Promise.reject({
+                        status: res.status,
+                        statusText: res.statusText,
+                        error: null
+                    });
+                });
             }
             return res.json();
         });
@@ -71,39 +83,40 @@ function getAllUsers() {
     });
 }
 
-function addTask(content, projectid, assigneeid, messageContent) {
-    return requestPost("/api/v3/work_packages", {
+async function addTask(content, projectid, assigneeid, messageContent) {
+    // Build the work package payload
+    const workPackage = {
         "subject": content,
         "description": {
             "format": "textile",
             "raw": messageContent
-            // "html": messageContent
         },
         "_links": {
             "type": {
-                "href": "/api/v3/types/1",
-                "title": "Task"
+                "href": "/api/v3/types/1"
             },
             "status": {
-                "href": "/api/v3/statuses/1",
-                "title": "New"
+                "href": "/api/v3/statuses/1"
             },
             "priority": {
-                "href": "/api/v3/priorities/8",
-                "title": "Normal"
+                "href": "/api/v3/priorities/8"
             },
             "assignee": {
                 "href": "/api/v3/users/" + parseInt(assigneeid, 10),
             },
             "project": {
                 "href": "/api/v3/projects/" + parseInt(projectid, 10),
-            },
-            "category": {
-                "href": "/api/v3/categories/3",
-                "title": "From email"
             }
         }
-    });
+    };
 
+    // Only add category if it's configured
+    const categoryId = await loadDefaultCategory();
+    if (categoryId) {
+        workPackage._links.category = {
+            "href": "/api/v3/categories/" + parseInt(categoryId, 10)
+        };
+    }
 
+    return requestPost("/api/v3/work_packages", workPackage);
 }

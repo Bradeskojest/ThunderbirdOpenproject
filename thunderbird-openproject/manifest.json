@@ -2,13 +2,13 @@
   "manifest_version": 2,
   "name": "Thunderbird OpenProject",
   "description": "Extension to add tasks to OpenProject",
-  "version": "0.5",
+  "version": "0.6",
   "author": "Rui Pedro Henriques",
   "applications": {
     "gecko": {
       "id": "thunderbird-openproject@addons.thunderbird.net",
       "strict_min_version": "68.0",
-      "strict_max_version": "102.*"
+      "strict_max_version": "138.*"
     }
   },
   "message_display_action": {

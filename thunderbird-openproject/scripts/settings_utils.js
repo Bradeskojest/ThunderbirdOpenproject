@@ -30,6 +30,12 @@ function loadIncludeMessageBody() {
         .then((res) => res.includeMessageBody === "1");
 }
 
+function loadDefaultCategory() {
+    return browser.storage.local
+        .get("defaultcategory")
+        .then((res) => res.defaultcategory);
+}
+
 function showSettingsIfNecessary() {
     loadAPIUrl().then((apiurl) => {
         loadAPIToken().then((token) => {

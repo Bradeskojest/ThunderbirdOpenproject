@@ -164,6 +164,18 @@ function addTaskFromMessage(contentid, projectselector, assigneeselector, includ
             window.close();
         })
         .catch((err) => {
-            document.getElementById(failid).innerHTML = "Adding Task failed...";
+            let errorMessage = "Adding Task failed...";
+            if (err && err.error && err.error.message) {
+                errorMessage = "Error: " + err.error.message;
+            } else if (err && err.error && err.error._embedded && err.error._embedded.errors) {
+                const errors = err.error._embedded.errors;
+                if (errors.length > 0) {
+                    errorMessage = "Error: " + errors.map(e => e.message).join(", ");
+                }
+            } else if (err && err.statusText) {
+                errorMessage = "Error: " + err.statusText + " (" + err.status + ")";
+            }
+            console.error("Failed to add task:", err);
+            document.getElementById(failid).innerHTML = errorMessage;
         });
 }
